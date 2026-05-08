@@ -14,6 +14,10 @@
 % Graphics and Color
 \usepackage{xcolor}
 \usepackage{graphicx}
+\usepackage{tikz}
+
+% Macros
+\renewcommand{\vec}[1]{\mathbf{#1}}
 
 % Colors (Blue & Orange theme)
 \definecolor{mainblue}{RGB}{24, 86, 134}
@@ -134,7 +138,7 @@ Dále se budeme zabývat soustavou ODR ve tvaru:
 \begin{cases}
 \dot{\underline{x}}(t) = \underline{f}(t, \underline{x}(t)) & \text{neautonomní} \\
 \dot{\underline{x}}(t) = \underline{f}(\underline{x}(t)) & \text{autonomní}
-\end{cases} \quad \text{SE SPECIÁLNÍM DŮRAZEM NA AUTONOMNÍ ODR}
+\End{cases} \quad \text{se speciálním důrazem na autonomní ODR}
 \]
 
 kde $\underline{f}: \Omega \to \mathbb{R}^m$.
@@ -188,7 +192,7 @@ $$ \begin{aligned} &\dot{x}_1(t) = a_1 x_1(t) - a_2 x_1(t) x_2(t) \\ &\dot{x}_2(
 Jde o autonomní systém v rovině – zde kromě stacionárních řešení budou hrát významnou roli i periodická řešení (dimenze=2).
 \end{priklad}
 
-\begin{priklad}[$m=3$, dimenze=3 (křivka v 4D) (orbit v 3D) -- Lorenzův model]
+\begin{priklad}[$m=3$, dimenze=3 (křivka v 3D) (orbit v 3D) -- Lorenzův model]
 Lorenzův model konvektivního proudění – popisuje chování tekutiny
 nacházející se ve 2-rozměrné vrstvě zahřívané zdola
 
@@ -353,9 +357,11 @@ b)
 \end{align*}
 
 $A: \begin{aligned} x_1^* &= 0 \\ x_2^* &= 0 \end{aligned} \qquad B: \begin{aligned} x_1^* &= \frac{a_3}{a_4} \\ x_2^* &= \frac{a_1}{a_2} \end{aligned}$
-\end{priklad}
 
-\textbf{NEMŮŽE SE VYNULOVAT} (pro $a_1 - a_2 x_2 = 0$ a $-a_3 + a_4 x_1 = 0$)
+\begin{poznamka}[K nulování závorek]
+Závorky $(a_1 - a_2 x_2 = 0)$ a $(-a_3 + a_4 x_1 = 0)$ se nemohou vynulovat zároveň pro dosažení jiného smysluplného řešení.
+\end{poznamka}
+\end{priklad}
 
 \section{Klasifikace rovnováh}
 
@@ -546,14 +552,22 @@ x_A^* &= -\sqrt{-p} \\
 x_B^* &= +\sqrt{-p}
 \end{align*}
 
-% [Bifurkační diagram chybí: pro x = sqrt(-p) nestabilní, pro x = -sqrt(-p) stabilní]
-
-Bifurkační diagram
-
-\begin{itemize}
-    \item Nestabilní ($x = \sqrt{-p}$)
-    \item Stabilní ($x = -\sqrt{-p}$)
-\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, thick] (-1.5, 0) -- (1.5, 0) node[right] {$p$};
+    \draw[->, thick] (0, -1.5) -- (0, 1.5) node[above] {$x^*$};
+    
+    % Stabilná vetva (plná čiara, dolná polovica paraboly p = -x^2 -> x = -sqrt(-p))
+    \draw[thick, mainblue, domain=-1.5:0, samples=100] plot (\x, {-sqrt(-\x)}) node[right, yshift=-5mm] {Stabilní ($x = -\sqrt{-p}$)};
+    
+    % Nestabilná vetva (čiarkovaná čiara, horná polovica)
+    \draw[thick, mainblue, dashed, domain=-1.5:0, samples=100] plot (\x, {sqrt(-\x)}) node[right, yshift=5mm] {Nestabilní ($x = \sqrt{-p}$)};
+    
+    % Bod bifurkácie
+    \filldraw[black] (0,0) circle (1.5pt) node[below right] {$0$};
+\end{tikzpicture}
+\end{center}
 
 Dalším kanonickým tvarem pro sedlovou bifurkaci v dim=1 je $\dot{x} = -x^2 + p$, $p \in \mathbb{R}$
 
@@ -603,31 +617,56 @@ Vlastnosti rovnováh:
     \item $P > 0$: $x^*_1 = 0$ (nestabilní), $x^*_2 = p$ (stabilní)
 \end{itemize}
 
-% [Fázové portréty pro transkritickou bifurkaci chybí]
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, thick] (-1.5, 0) -- (1.5, 0) node[right] {$p$};
+    \draw[->, thick] (0, -1.5) -- (0, 1.5) node[above] {$x^*$};
+    
+    % Vetva pre x = 0
+    \draw[thick, mainblue] (-1.5, 0) -- (0, 0); % p < 0: x=0 je stabilná (plná)
+    \draw[thick, mainblue, dashed] (0, 0) -- (1.5, 0); % p > 0: x=0 je nestabilná (čiarkovaná)
+    
+    % Vetva pre x = p
+    \draw[thick, mainorange, dashed] (-1.5, -1.5) -- (0, 0); % p < 0: x=p je nestabilná (čiarkovaná)
+    \draw[thick, mainorange] (0, 0) -- (1.5, 1.5); % p > 0: x=p je stabilná (plná)
+    
+    % Popisky stability
+    \node[above] at (-1, 0.1) {AS};
+    \node[below right] at (-1, -1) {NS};
+    \node[below] at (1, -0.1) {NS};
+    \node[above left] at (1, 1) {AS};
+    
+    % Bod bifurkácie
+    \filldraw[black] (0,0) circle (1.5pt);
+\end{tikzpicture}
+\caption{Bifurkační diagram transkritické bifurkace ($\dot{x} = px - x^2$)}
+\end{figure}
 
 % --- Transcript for page_18.jpg ---
 \begin{veta}[Transkritická bifurkace]
 Nechť $F \in C^3(\Omega \times \mathbb{R})$ splňuje nutnou podmínku bifurkace v bodě $[x^*, \bar{p}]$ a navíc
 \[ \frac{\partial F}{\partial p}(x^*, \bar{p}) = 0, \quad \frac{\partial^2 F}{\partial x^2}(x^*, \bar{p}) \neq 0 \]
 A determinant (Hessova matice $F$)
-\[ \det \begin{pmatrix} \frac{\partial^2 F}{\partial x^2}(x^*, \bar{p}) & \frac{\partial^2 F}{\partial x \partial p}(x^*, \bar{p}) \\ \frac{\partial^2 F}{\partial p \partial x}(x^*, \bar{p}) & \frac{\partial^2 F}{\partial p^2}(x^*, \bar{p}) \end{pmatrix} < 0 \]
+\[ \begin{vmatrix} \frac{\partial^2 F}{\partial x^2}(x^*, \bar{p}) & \frac{\partial^2 F}{\partial x \partial p}(x^*, \bar{p}) \\ \frac{\partial^2 F}{\partial p \partial x}(x^*, \bar{p}) & \frac{\partial^2 F}{\partial p^2}(x^*, \bar{p}) \end{vmatrix} < 0 \]
 Pak má rovnice $\dot{x} = F(x, p)$ v bodě $[x^*, \bar{p}]$ transkritickou bifurkaci.
 \end{veta}
 
-DALŠÍM PROTOTYPEM ROVNICE S TRANSKRITICKOU BIFURKACÍ JE: $\dot{x} = px + x^2$
-\hfill \textcolor{red}{VYPOČÍTEJ SI}
+Dalším prototypem rovnice S transkritickou bifurkací je: $\dot{x} = px + x^2$
+\Hfill \textcolor{red}{vypočítej si}
 
 \subsection{Větvící bifurkace (Pitchfork)}
 
-VYSKYTUJE SE V MODELECH, KDE Z EXISTUJÍCÍ ROVNOVÁHY VZNIKNE PŘI $\bar{p}$ NĚKOLIK DALŠÍCH ROVNOVÁH S NÁSLEDNOU ZMĚNOU STABILITY PŮVODNÍ ROVNOVÁHY.
+Vyskytuje se V modelech, kde Z existující rovnováhy vznikne při $\bar{p}$ několik dalších rovnováh S následnou změnou stability původní rovnováhy.
 
-EXISTUJÍ 2 TYPY TÉTO BIFURKACE
+Existují 2 typy této bifurkace
 
-SUPERKRITICKÁ VĚTVÍCÍ BIFURKACE
-JEJÍM PROTOTYPEM JE $\dot{x} = px - x^3$
+Superkritická větvící bifurkace
+Jejím prototypem je $\dot{x} = px - x^3$
 \[ px - x^3 = 0 \]
 \[ x(p - x^2) = 0 \]
-ANALÝZA ROVNOVÁH A JEJÍ STABILITY $x(\sqrt{p} - x)(\sqrt{p} + x)$
+Analýza rovnováh A její stability $x(\sqrt{p} - x)(\sqrt{p} + x)$
 
 \begin{minipage}{0.3\textwidth}
 \boxed{p < 0}
@@ -710,18 +749,44 @@ Substituce: $y = x^2 \implies y^2 - y - p = 0$
     \item $p \ge 0 \dots 2$ reálné kořeny
 \end{itemize}
 
-% (Pozn.: Napravo je načrtnutý bifurkačný diagram kombinujúci subkritickú a superkritickú vidlicovú bifurkáciu – výsledkom sú "S-kové" krivky pripojené na stredovú os.)
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.8]
+    % Osi
+    \draw[->, thick] (-2, 0) -- (1.5, 0) node[right] {$p$};
+    \draw[->, thick] (0, -1.5) -- (0, 1.5) node[above] {$x^*$};
+    
+    % Stredná vetva x=0
+    \draw[thick, mainblue] (-2, 0) -- (0, 0); % p<0 stabilná
+    \draw[thick, mainblue, dashed] (0, 0) -- (1.5, 0); % p>0 nestabilná
+    
+    % S-krivky (parametricky vykreslené pre p = x^2 - x^4)
+    % Horná vetva (x > 0)
+    \draw[thick, mainorange, dashed, domain=0:0.707, samples=50] plot ({\x*\x - \x*\x*\x*\x}, {\x}); % nestabilná časť
+    \draw[thick, mainorange, domain=0.707:1.1, samples=50] plot ({\x*\x - \x*\x*\x*\x}, {\x}); % stabilná časť vracajúca sa späť
+    
+    % Dolná vetva (x < 0)
+    \draw[thick, mainorange, dashed, domain=-0.707:0, samples=50] plot ({\x*\x - \x*\x*\x*\x}, {\x}); % nestabilná časť
+    \draw[thick, mainorange, domain=-1.1:-0.707, samples=50] plot ({\x*\x - \x*\x*\x*\x}, {\x}); % stabilná časť vracajúca sa späť
+    
+    % Značka na p = -1/4
+    \draw[dashed, gray] (0.25, 0.707) -- (0.25, 0) node[below] {$-\frac{1}{4}$};
+    \filldraw[black] (0.25, 0.707) circle (1pt);
+    \filldraw[black] (0.25, -0.707) circle (1pt);
+\end{tikzpicture}
+\caption{Bifurkační diagram $\dot{x} = px + x^3 - x^5$ znázorňující Hysterezi}
+\end{figure}
 
 O stabilitě těchto rovnováh rozhodneme buď podle znaménka pravé strany (viz předchozí metody), nebo použitím linearizační věty (složitější).
 
-\noindent POSOUDÍME STABILITU NULOVÉHO... (text je ustrihnutý)
+\Noindent posoudíme stabilitu nulového... (text je ustrihnutý)
 
 \begin{poznamka}[Hystereze]
 Existence více AS (asymptoticky stabilních) umožňuje různé efekty, pro $p > 0$:
 \begin{itemize}
     \item Jedním z nich je HYSTEREZE (ztráta paměti).
     \item Uvažujme $p < 0, x^* = 0$, narůstá-li $p$, systém zůstává v rovnováze i při malých poruchách.
-    \item Při $p = 0$ (ztráta stability nulové rovnováhy) PORUŠENÁ TRAJEKTORIE UTEČE K JEDNÉ ZE STABILNÍCH ROVNOVÁH (NAHORU/DOLŮ).
+    \Item Při $p = 0$ (ztráta stability nulové rovnováhy) porušená trajektorie uteče K jedné ze stabilních rovnováh (nahoru/dolů).
     \item Zmenšujeme-li opět $p$ do záporných hodnot, rovnováha zůstává na dráze, kde byla, a nevrátí se k původní nulové rovnováze. Po $-\frac{1}{4}$ se vrátí na nulu.
 \end{itemize}
 \end{poznamka}
@@ -771,10 +836,12 @@ $(\tau, \text{dilatace času})$
 
 Dosazením do daného modelu získáváme:
 
-$\frac{dx}{d\tau} = r x \left( 1 - \frac{x}{k} \right) - \frac{x^2}{1 + x^2} \quad \circledast$
+\begin{equation}\label{eq:insect_outbreak}
+\frac{dx}{d\tau} = r x \left( 1 - \frac{x}{k} \right) - \frac{x^2}{1 + x^2}
+\end{equation}
 $\underbrace{\phantom{x^2 / (1 + x^2)}}_{F(x, r, k)}$
 
-Tento model analyzujeme pomocí k dvěma parametrům: $r, k$
+Tento model \eqref{eq:insect_outbreak} analyzujeme pomocí k dvěma parametrům: $r, k$
 
 Analýza rovnováh a jejich stability:
 
@@ -787,7 +854,28 @@ $r x \left( 1 - \frac{x}{k} \right) - \frac{x^2}{1 + x^2} = 0$
 
 \[ r \left( 1 - \frac{x}{k} \right) = \frac{x}{1+x^2} \]
 
-% (Pozn.: Nasleduje graf ilustrujúci hľadanie priesečníka funkcie g(x) = x/(1+x^2) a priamky y = r(1 - x/k)).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=2]
+    % Osi
+    \draw[->, thick] (-0.2, 0) -- (3.5, 0) node[right] {$x$};
+    \draw[->, thick] (0, -0.2) -- (0, 1.5) node[above] {$y$};
+    
+    % Krivka g(x) = 2x / (1+x^2)  -- mierne škálovaná pre lepšiu viditeľnosť
+    \draw[thick, mainblue, domain=0:3.5, samples=100] plot (\x, {2*\x/(1+\x*\x)}) node[right] {$g(x)$};
+    
+    % Priamka y = r(1 - x/k)
+    \draw[thick, mainorange] (0, 1.2) node[left] {$r$} -- (3, 0) node[below] {$k$};
+    \node[above, mainorange] at (2, 0.5) {$y = r(1 - \frac{x}{k})$};
+    
+    % Priesečníky (odhadnuté súradnice pre vizualizáciu)
+    \filldraw[black] (0, 0) circle (1pt) node[below left] {$x_A^*$};
+    \filldraw[black] (0.5, 0.8) circle (1pt) node[above left] {$x_B^*$};
+    \filldraw[black] (1.35, 0.65) circle (1pt) node[above right] {$x_C^*$};
+    \filldraw[black] (2.4, 0.25) circle (1pt) node[above right] {$x_D^*$};
+\end{tikzpicture}
+\caption{Geometrické určení rovnováh u modelu hmyzí exploze}
+\end{figure}
 
 Geometricky hledáme průsečík $g(x)$ a přímky. Průsečíky s osami: $[k, 0], [0, r]$. Průsečík $\dots$ Počet průsečíků je 1--3 v závislosti na hodnotách $r, k$.
 
@@ -849,13 +937,30 @@ k = \frac{2x^3}{x^2-1}
 Množinu všech parametrů jsme dostali jako rovinou křivku danou parametry $x$.
 $x > 1$, protože $k > 0$.
 
-% (Pozn.: Nasleduje bifurkačný diagram v rovine k (horizontálne) a r (vertikálne). Zobrazuje oblasť v tvare hrotu (cusp). Horná hranica je označená "OUTBREAK ... x_C^*, x_D^*", stredná oblasť "BISTABLE ... 4 ROVNOVÁHY (2 AS)" a spodná hranica "REFUSE ... k = x_A^*, x_B^*").
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, thick] (0, 0) -- (4, 0) node[right] {$k$};
+    \draw[->, thick] (0, 0) -- (0, 3) node[above] {$r$};
+    
+    % Krivky hrotu (cusp)
+    \draw[thick, mainblue] (0,0) .. controls (1,0.5) and (3,1.5) .. (3.5, 2.5) node[right] {Outbreak Hranice ($x_C^*, x_D^*$)};
+    \draw[thick, mainorange] (0,0) .. controls (1.5,0.2) and (3,0.5) .. (4, 1) node[right] {Refuge Hranice ($x_A^*, x_B^*$)};
+    
+    % Popisky regiónov
+    \node at (2.5, 0.9) [rotate=15] {BISTABLE (4 rovnováhy)};
+    \node[above] at (1.5, 2) {OUTBREAK (Exploze)};
+    \node[below] at (2.5, 0.2) {REFUGE (Útočiště)};
+\end{tikzpicture}
+\caption{Bifurkační diagram v prostoru parametrů (tzv. Cusp katastrofa)}
+\end{figure}
 
 Tato analýza není úplná, protože z režim REFUGE do OUTBREAKU se můžeme dostat i mimo křivku.
 Podrobnější 3D analýzou $(r, k, x)$ v prostoru, lze tento přechod vysvětlit - nastává CUSP (CATASTROPHE SURFACE), KATASTROFA.
 
 % --- Transcript for page_27.jpg ---
-JE MÍNĚNA VE VZTAHU ROVNOVÁZE K PŘÍRODĚ.
+Je míněna ve vztahu rovnováze K přírodě.
 
 % --- Transcript for page_28.jpg ---
 \section{Planární lineární autonomní systém}
@@ -878,7 +983,7 @@ Přepsanou na systém:
 Tento systém přiřazuje každému bodu fázové roviny tečný vektor – VEKTOR RYCHLOSTI:
 \[ (\dot{x}_1, \dot{x}_2) = (x_2, -\omega^2 x_1) \]
 
-SMĚROVÉ POLE:
+Směrové pole:
 % (Pozn.: Nasleduje náčrt smerového poľa – osi x1, x2 so šípkami, ktoré indikujú rotáciu v smere hodinových ručičiek okolo počiatku).
 
 \begin{itemize}
@@ -888,12 +993,12 @@ SMĚROVÉ POLE:
 \end{itemize}
 
 % --- Transcript for page_29.jpg ---
-TOTO VEKTOROVÉ POLE POPISUJE TOK IMAGINÁRNÍ KAPALINY S PŘEDEPSANÝM VEKTOREM RYCHLOSTI.
-CIRKULUJE KOLEM ZAČÁTKU, VRACÍ SE ZPĚT DO PŮVODNÍ POLOHY.
+Toto vektorové pole popisuje tok imaginární kapaliny S předepsaným vektorem rychlosti.
+Cirkuluje kolem začátku, vrací se zpět do původní polohy.
 
-ŘEŠENÍ MÁ PERIODICKÝ CHARAKTER A ODPOVÍDAJÍCÍ FÁZOVÉ TRAJEKTORIE SE NAZÝVAJÍ UZAVŘENÉ ORBITY.
+Řešení má periodický charakter A odpovídající fázové trajektorie se nazývají uzavřené orbity.
 
-NALEZENÍ TĚCHTO ORBIT LZE PROVÉST TAKTO:
+Nalezení těchto orbit lze provést takto:
 \begin{align*}
 \frac{dx_1}{dt} &= x_2 \\
 \frac{dx_2}{dt} &= -\omega^2 x_1
@@ -912,19 +1017,19 @@ Provedeme vydělení:
 \frac{(x_1)^2}{2} = -\frac{1}{\omega^2} \frac{(x_2)^2}{2} + \frac{C}{2\omega^2}
 \end{equation*}
 
-FÁZOVÉ TRAJEKTORIE JSME DOSTALI JAKO KŘIVKY DANÉ IMPLICITNĚ.
-V NAŠEM PŘÍPADĚ ELIPSY (NAROZDÍL OD VÝPOČTU PŘES VLASTNÍ ČÍSLA A VLASTNÍ VEKTORY, KTERÝ VEDE NA PARAMETRICKÝ TVAR TĚCHTO KŘIVEK).
+Fázové trajektorie jsme dostali jako křivky dané implicitně.
+V Našem případě elipsy (narozdíl od výpočtu přes vlastní čísla A vlastní vektory, který vede na parametrický tvar těchto křivek).
 
-ORIENTACI PO FÁZOVÝCH TRAJEKTORIÍCH LZE ZJISTIT PODLE ORIENTACE TEČNÝCH VEKTORŮ, NEBO PŘÍMO Z DANÉ SOUSTAVY ODR.
-NAPŘ. PRVNÍ ROVNICE ŘÍKÁ: ŽE $x_1$ ROSTE VŠUDE TAM KDE $x_2 > 0$.
+Orientaci po fázových trajektoriích lze zjistit podle orientace tečných vektorů, nebo přímo Z dané soustavy ODR.
+Např. první rovnice říká: že $x_1$ roste všude tam kde $x_2 > 0$.
 
-DANÁ SOUSTAVA MÁ JEDINOU ROVNOVÁHU (POČÁTEK).
-JE STABILNÍ NIKOLIV VŠAK ASYMPTOTICKY.
-TATO ROVNOVÁHA SE NAZÝVÁ \textbf{STŘED}.
+Daná soustava má jedinou rovnováhu (počátek).
+Je stabilní nikoliv však asymptoticky.
+Tato rovnováha se nazývá \textbf{střed}.
 \end{priklad}
 
 % --- Transcript for page_30.jpg ---
-KAŽDÉ OKOLÍ TÉTO ROVNOVÁHY OBSAHUJE NEKONEČNĚ MNOHO TRAJEKTORIÍ, KTERÉ JSOU UZAVŘENÉ ORBITY.
+Každé okolí této rovnováhy obsahuje nekonečně mnoho trajektorií, které jsou uzavřené orbity.
 
 \begin{priklad}[Načrtni fázové trajektorie]
 Načrtni fázové trajektorie v systému v závislosti na parametru $a$:
@@ -1048,7 +1153,27 @@ d) Nechť $J = \begin{pmatrix} \alpha & -\beta \\ \beta & \alpha \end{pmatrix}$,
 Pak má soustava $\dot{y} = J y$ čtyři fázové portréty, typově stejné:
 
 $\alpha, \beta > 0 \quad \quad \alpha > 0, \beta < 0 \quad \quad \alpha, \beta < 0 \quad \quad \alpha < 0, \beta > 0$
-(čtyři diagramy spirál s různými směry šipek)
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, thick] (-2,0) -- (2,0) node[right] {$y_1$};
+    \draw[->, thick] (0,-2) -- (0,2) node[above] {$y_2$};
+    
+    % Špirála (parametricky: r = e^{-at}, theta = bt)
+    % Vykresľujeme od vonkajška smerom dovnútra
+    \draw[domain=0:15, variable=\t, samples=300, thick, mainblue, <-] 
+        plot ({1.8 * exp(-0.15*\t) * cos(50*\t)}, {1.8 * exp(-0.15*\t) * sin(50*\t)});
+        
+    \draw[domain=0:15, variable=\t, samples=300, thick, mainblue, <-] 
+        plot ({-1.8 * exp(-0.15*\t) * cos(50*\t)}, {-1.8 * exp(-0.15*\t) * sin(50*\t)});
+        
+    % Bod rovnováhy
+    \filldraw[black] (0,0) circle (1.5pt) node[below right] {$0$};
+\end{tikzpicture}
+\caption{Fázový portrét - Stabilní spirála (Asymptoticky stabilní rovnováha)}
+\end{figure}
 
 Nulová rovnováha je typu spirála (focus), všechny trajektorie vycházející z nějakého okolí v počátku k počátku konvergují pro $t \to \infty$ a to tak, že kolem tohoto bodu dochází k oscilaci se zmenšující amplitudou.
 
@@ -1119,19 +1244,47 @@ Náčrt fázových trajektorií:
 \begin{pmatrix} y_1 \\ y_2 \end{pmatrix} = \overbrace{\frac{1}{5} \begin{pmatrix} 4 & 1 \\ 1 & -1 \end{pmatrix}}^{A^{-1}} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \frac{1}{5}(4x_1 + x_2) = C = C \cdot \left[ \frac{1}{5}(x_1 - x_2) \right]^{-\frac{2}{3}}
 \end{equation*}
 
-\noindent \textit{Poznámka:} INVERZNÍ DET PŘED MATICI. NA HL. DIAGONÁLE $\searrow$ PROHODIT PRVKY, A NA $\swarrow$ ZMĚNIT ZNAMÉNKA.
+\begin{poznamka}[Výpočet inverzní matice $2 \times 2$]
+Inverzní determinant před maticí. Na hlavní diagonále ($\searrow$) prohodit prvky, a na vedlejší ($\swarrow$) změnit znaménka.
+\end{poznamka}
 
-\noindent ODTUD VYJÁDŘÍME $y_1, y_2 \implies 4x_1 + x_2 = \tilde{C}(x_1 - x_2)^{-\frac{2}{3}}$
+\Noindent odtud vyjádříme $y_1, y_2 \implies 4x_1 + x_2 = \tilde{C}(x_1 - x_2)^{-\frac{2}{3}}$
 
-\noindent DOSADÍME DO $y_1 = C(y_2)^{-\frac{2}{3}}$ ODTUD PO JEDNODUCHÉ ÚPRAVĚ DOSTÁVÁME
+\Noindent dosadíme do $y_1 = C(y_2)^{-\frac{2}{3}}$ odtud po jednoduché úpravě dostáváme
 
 % --- Transcript for page_38.jpg ---
 $\dot{x} = Ax \dots$ lin. auton. systém
 
-\begin{figure}[h]
-    \centering
-    % Visualization of nodes/saddle/spirals
-\end{figure}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, thick] (-2,0) -- (2,0) node[right] {$x_1$};
+    \draw[->, thick] (0,-2) -- (0,2) node[above] {$x_2$};
+    
+    % Asymptoty (vlastné vektory)
+    \draw[dashed, gray] (-1.8,-1.8) -- (1.8,1.8);
+    \draw[dashed, gray] (-1.8,1.8) -- (1.8,-1.8);
+    
+    % Hyperboly (trajektórie)
+    \foreach \c in {0.2, 0.6, 1.2} {
+        % 1. kvadrant (šípky dnu k osi x1, von popri osi x1)
+        \draw[thick, mainblue, domain=0.1:1.8, samples=50] plot (\x, {\c/\x});
+        \draw[->, thick, mainblue] (0.8, {\c/0.8}) -- ++(0.1, {-\c/(0.8*0.8)*0.1});
+        
+        % 2. kvadrant
+        \draw[thick, mainblue, domain=-1.8:-0.1, samples=50] plot (\x, {-\c/\x});
+        
+        % 3. kvadrant
+        \draw[thick, mainblue, domain=-1.8:-0.1, samples=50] plot (\x, {\c/\x});
+        
+        % 4. kvadrant
+        \draw[thick, mainblue, domain=0.1:1.8, samples=50] plot (\x, {-\c/\x});
+    }
+    % Stred
+    \filldraw[black] (0,0) circle (1.5pt);
+\end{tikzpicture}
+\captionof{figure}{Fázový portrét - Sedlo (Nestabilní rovnováha)}
+\end{center}
 
 UZLY
 
@@ -1183,23 +1336,23 @@ Jedna asymptoticky stabilní uzavřená orbita.
 Z obrázku je dále patrná jistá ekvivalence fázových portrétů v okolí rovnováh v nelineárním a lineárním případě.
 
 % --- Transcript for page_41.jpg ---
-ZÁKLADNÍ POZNATKY PŘI ANALÝZE NELIN. PLAN. SYSTÉMŮ:
+Základní poznatky při analýze nelin. plan. systémů:
 
-1. URČENÍ ROVNOVÁH A JEJICH STABILITY
-2. NALEZENÍ UZAVŘENÝCH ORBIT A POSOUZENÍ JEJICH STABILITY
+1. Určení rovnováh A jejich stability
+2. Nalezení uzavřených orbit A posouzení jejich stability
 \begin{itemize}
-    \item KONSTANTNÍ ŘEŠENÍ $\dots 0$
-    \item UZAVŘENÉ ORBITY $\dots$ PERIODICKÁ ŘEŠENÍ
+    \Item konstantní řešení $\dots 0$
+    \Item uzavřené orbity $\dots$ periodická řešení
 \end{itemize}
 
-3. USPOŘÁDÁNÍ TRAJEKTORIÍ POBLÍŽ ROVNOVÁH A UZAVŘENÝCH ORBIT ODPOVÍDÁ LIN. PŘÍPADU
-4. ZA PŘEDPOKLADU SPOJITÉ DIFERENCOVATELNOSTI PRAVÉ STRANY SE TRAJEKTORIE NEMOHOU PROTÍNAT
+3. Uspořádání trajektorií poblíž rovnováh A uzavřených orbit odpovídá lin. případu
+4. Za předpokladu spojité diferencovatelnosti pravé strany se trajektorie nemohou protínat
 \begin{itemize}
-    \item VLASTNOST 4 MÁ V PLANÁRNÍM PŘÍPADĚ TENTO DŮSLEDEK:
-    \item PŘEDPOKLÁDEJME, ŽE NELIN. SYSTÉM MÁ UZAVŘENOU ORBITU $O$, PAK JAKÁKOLIV TRAJEKTORIE STARTUJÍCÍ UVNITŘ $O$ MUSÍ ZŮSTAT UVNITŘ $O$.
+    \Item vlastnost 4 má V planárním případě tento důsledek:
+    \Item předpokládejme, že nelin. systém má uzavřenou orbitu $O$, pak jakákoliv trajektorie startující uvnitř $O$ musí zůstat uvnitř $O$.
 \end{itemize}
 
-NÁSLEDUJÍCÍ VĚTA ŘÍKÁ, ŽE CHOVÁNÍ TRAJEKTORIÍ UVNITŘ UZAVŘENÉ ORBITY JE USPOŘÁDANÉ, NIKOLIV CHAOTICKÉ, JAK SE MŮŽE STÁT OD DIM 3 VÝŠE.
+Následující věta říká, že chování trajektorií uvnitř uzavřené orbity je uspořádané, nikoliv chaotické, jak se může stát od dim 3 výše.
 
 \begin{veta}[Poincarého–Bendixsonova]
 Nechť jsou splněny následující předpoklady:
@@ -1212,26 +1365,26 @@ Nechť jsou splněny následující předpoklady:
 (Uvnitř nejsou rovnováhy, tak je sama uzavřenou orbitou)
 \end{veta}
 
-* URČENÍ ROVNOVÁH A POSOUZENÍ JEJICH STABILITY ZA POMOCI LINEARIZACE
-UVAŽUJME $\dot{x} = f(x, y)$, $\dot{y} = g(x, y)$. ROVNOVÁHY URČÍME JAKO $f(x, y) = 0$, $g(x, y) = 0$.
-NECHŤ $[x^*, y^*]$ JE LIBOVOLNÁ ROVNOVÁHA TÉTO SOUSTAVY.
+* Určení rovnováh A posouzení jejich stability za pomoci linearizace
+Uvažujme $\dot{x} = f(x, y)$, $\dot{y} = g(x, y)$. rovnováhy určíme jako $f(x, y) = 0$, $g(x, y) = 0$.
+Nechť $[x^*, y^*]$ je libovolná rovnováha této soustavy.
 
 % --- Transcript for page_42.jpg ---
-PRO POSOUZENÍ JEJÍ STABILITY ZAVEDEME SUBSTITUCI:
+Pro posouzení její stability zavedeme substituci:
 \begin{align*}
 u &= x - x^* \\
 v &= y - y^*
 \end{align*}
-(Šípka k $x^*, y^*$: KONSTANTY)
+(ŠÍpka k $x^*, y^*$: konstanty)
 
-VIZ ODVOZENÍ V DIM = 1, PAK:
+Viz odvození V dim = 1, pak:
 \[ \dot{u} = \dot{x} = f(x^*+u, y^*+v) = \underbrace{f(x^*, y^*)}_{\text{JSOU TO ROVNOVÁHY = 0}} + \frac{\frac{\partial f}{\partial x}(x^*, y^*)}{1!} \cdot u + \frac{\frac{\partial f}{\partial y}(x^*, y^*)}{1!} \cdot v + \dots \]
 \[ \dot{v} = \dot{y} = g(x^*+u, y^*+v) = g(x^*, y^*) + \dots \]
 
-VYŠŠÍ MOCNINY $u, v$ ZANEDBÁME
+Vyšší mocniny $u, v$ zanedbáme
 \[ \begin{pmatrix} \dot{u} \\ \dot{v} \end{pmatrix} = \underbrace{\begin{pmatrix} \frac{\partial f}{\partial x}(x^*, y^*) & \frac{\partial f}{\partial y}(x^*, y^*) \\ \frac{\partial g}{\partial x}(x^*, y^*) & \frac{\partial g}{\partial y}(x^*, y^*) \end{pmatrix}}_{J(x^*, y^*) \text{ TO JE JACOBIHO MATICE ZOBRAZENÍ } f, g \text{ VYČÍSLENÁ V ROVNOVÁZE } x^*, y^*} \begin{pmatrix} u \\ v \end{pmatrix} + \dots \text{ZANEDBANÉ ČLENY} \]
 
-PODROBNĚJŠÍ ANALÝZOU ZANEDBANÝCH ČLENŮ (SUMÉHO DIFERENCIÁLU) LZE UKÁZAT, ŽE OTÁZKA STABILITY ROVNOVÁHY $[x^*, y^*]$ JE EKVIVALENTNÍ STABILITĚ NULOVÉ ROVNOVÁHY PŘÍSLUŠNÉ LIN. SOUSTAVY.
+Podrobnější analýzou zanedbaných členů (sumého diferenciálu) lze ukázat, že otázka stability rovnováhy $[x^*, y^*]$ je ekvivalentní stabilitě nulové rovnováhy příslušné lin. soustavy.
 \[ \begin{pmatrix} \dot{u} \\ \dot{v} \end{pmatrix} = J(x^*, y^*) \begin{pmatrix} u \\ v \end{pmatrix} \]
 
 \begin{veta}[Linearizační věta]
@@ -1247,10 +1400,10 @@ Uvažujme systém $\dot{x} = f(x, y)$, $\dot{y} = g(x, y)$ a jeho rovnováhu $[x
 Jestliže matice $J(x^*, y^*)$ nemá vlastní číslo s nulovou reálnou částí, pak se rovnováha $[x^*, y^*]$ nazývá \textbf{hyperbolická}. V opačném případě \textbf{nehyperbolická}.
 \end{poznamka}
 
-LIN. VĚTA PAK PLATÍ VE STEJNÉM ZNĚNÍ PRO OBECNÝ N-DIMENZIONÁLNÍ PŘÍPAD.
+Lin. věta pak platí ve stejném znění pro obecný N-dimenzionální případ.
 
 % --- Transcript for page_46.jpg ---
-HOMEOMORFISMUS – MEZI $U$ A $V$ JE SPOJITÁ BIJEKCE.
+Homeomorfismus – mezi $U$ A $V$ je spojitá bijekce.
 
 \begin{veta}[Grobman-Hartman]
 Nechť $x^*$ je hyperbolická rovnováha systému $\dot{x} = f(x)$. Pak $\exists$ okolí $U \subset \Omega$ této rovnováhy a okolí $V \subset \mathbb{R}^n$ nulové rovnováhy linearizovaného systému taková, že $\dot{x} = f(x)$ je na $U$ topologicky ekvivalentní s $\dot{y} = J(x^*)y$ na $V$.
@@ -1260,7 +1413,7 @@ Nechť $x^*$ je hyperbolická rovnováha systému $\dot{x} = f(x)$. Pak $\exists
 Tato věta je silnější verzí předchozí linearizační věty. Zatímco lin. věta se vyjadřuje pouze ke stabilitě (za pomoci Jacobiho matice) a věta G-H navíc říká, že trajektorie obou systémů jsou lokálně topologicky ekvivalentní, zachovává se typ rovnováhy (uzel na uzel...).
 \end{poznamka}
 
-LIN. VERZE G-H: MÁ GLOBÁLNÍ CHARAKTER. NECHŤ MATICE $A, B$ NEMAJÍ VL. ČÍSLA S NULOVOU REÁLNOU ČÁSTÍ, PAK $\dot{x} = Ax$ JE V $\mathbb{R}^n$ TOPOLOGICKY EKVIVALENTNÍ $\dot{y} = By$ v $\mathbb{R}^n \iff$ VL. ČÍSLA OBOU MATIC MAJÍ STEJNÝ POČET KLADNÝCH A ZÁPORNÝCH REÁLNÝCH ČÁSTÍ.
+Lin. verze G-H: má globální charakter. nechť matice $A, B$ nemají vl. čísla S nulovou reálnou částí, pak $\dot{x} = Ax$ je V $\mathbb{R}^n$ topologicky ekvivalentní $\dot{y} = By$ v $\mathbb{R}^n \iff$ vl. čísla obou matic mají stejný počet kladných A záporných reálných částí.
 
 \begin{priklad}[Fázové trajektorie Lotkova-Volterrova modelu soutěže]
 Analyzujme a načrtněme fázové trajektorie Lotkova-Volterrova modelu soutěže.
@@ -1277,7 +1430,7 @@ Východiska modelu:
 \dot{y} &= y(2 - x - y)
 \end{align*}
 
-NEJPRVE URČÍME VŠECHNY ROVNOVÁHY MODELU A PROZKOUMÁME JEJICH STABILITU.
+Nejprve určíme všechny rovnováhy modelu A prozkoumáme jejich stabilitu.
 $f(x, y) = 0 \land g(x, y) = 0 \implies \begin{cases} x(3 - x - 2y) = 0 \\ y(2 - x - y) = 0 \end{cases}$
 $x=0 \land y=0 \implies [x^*, y^*] = [0, 0]$
 $x=0 \land y=2 \implies [x^*, y^*] = [0, 2]$
@@ -1287,72 +1440,96 @@ $y=0 \land x=3 \implies [x^*, y^*] = [3, 0]$
 $-3+x+2y = 0 \implies 2-x-y=0 \implies [x^*, y^*] = [1, 1]$
 (Pozn.: Výpočet štvrtého bodu je tu načmáraný trochu chaoticky)
 
-\textbf{DŮSLEDEK LINEARIZAČNÍ VĚTY:}
-JACOBIHO MATICE:
+\Textbf{důsledek linearizační věty:}
+Jacobiho matice:
 $J = \begin{pmatrix} \frac{\partial f}{\partial x} & \frac{\partial f}{\partial y} \\ \frac{\partial g}{\partial x} & \frac{\partial g}{\partial y} \end{pmatrix} = \begin{pmatrix} 3-2x-2y & -2x \\ -y & 2-x-2y \end{pmatrix}, \quad \vec{F} = (f, g)$
 
 $[0, 0] \implies J(0, 0) = \begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix} \implies \begin{cases} \lambda_1 = 3 \\ \lambda_2 = 2 \end{cases} \implies \text{NESTABILNÍ}$
 
-NAVÍC JDE O ROVNOVÁHU TYPU UZEL.
-PROČ? OBĚ ČÍSLA JSOU REÁLNÁ, KLADNÁ A PODLE G-H SE TYP ROVNOVÁHY PŘENÁŠÍ I NA NELINEÁRNÍ (JDE TO TEDA NESTABILNÍ UZEL).
+Navíc jde O rovnováhu typu uzel.
+Proč? obě čísla jsou reálná, kladná A podle G-H se typ rovnováhy přenáší I na nelineární (jde to teda nestabilní uzel).
 
 % (Pozn.: Chýba náčrt fázového portrétu - nestabilný uzol v počiatku, šípky smerujú von do prvého kvadrantu).
 
-\textbf{OBECNÉ PRAVIDLO:} V PŘÍPADĚ UZLU JSOU FÁZ. TRAJ. V JEHO OKOLÍ TEČNÉ KE SMĚRU VL. VEKTORU ODPOVÍDAJÍCÍMU VL. ČÍSLU S NEJMENŠÍ VELIKOSTÍ.
+\Textbf{obecné pravidlo:} V případě uzlu jsou fáz. traj. V jeho okolí tečné ke směru vl. vektoru odpovídajícímu vl. číslu S nejmenší velikostí.
 
 $\lambda_2 = 2 \implies \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} \sim v_1 = 0 \implies v = (0, 1)$
 
-TRAJEKTORIE Z NULOVÉ ROVNOVÁHY KRESLÍME POUZE V 1. KVADRANTU, JINDE TO NEDÁVÁ SMYSL.
-ORIENTACE TRAJEKTORIÍ IS DÁNA STABILITOU/NESTABILITOU.
+Trajektorie Z nulové rovnováhy kreslíme pouze V 1. kvadrantu, jinde to nedává smysl.
+Orientace trajektorií is dána stabilitou/nestabilitou.
 
 DÁLE $[0, 2]$
 $[0, 2] \implies J(0, 2) = \begin{pmatrix} -1 & 0 \\ -2 & -2 \end{pmatrix} \implies \begin{cases} \lambda_1 = -1 \\ \lambda_2 = -2 \end{cases}$
-JDE O STABILNÍ, ATRAKTIVNÍ UZEL.
+Jde O stabilní, atraktivní uzel.
 
 % --- Transcript for page_48.jpg ---
-URČENÍ TEČNÉHO VEKTORU:
+Určení tečného vektoru:
 $\lambda_1 = -1 \implies \begin{pmatrix} 0 & 0 \\ -2 & -1 \end{pmatrix} \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} \implies v = (1, -2)$
 % (Pozn.: Náčrt bodu na osi y v hodnote 2 s trajektóriou prichádzajúcou dovnútra pozdĺž vektora (1, -2)).
 
 $[3, 0]$
 $[3, 0] \implies J(3, 0) = \begin{pmatrix} -3 & -6 \\ 0 & -1 \end{pmatrix} \implies \begin{cases} \lambda_1 = -3 \\ \lambda_2 = -1 \end{cases}$
-STABILNÍ UZEL, ATRAKTIVNÍ.
+Stabilní uzel, atraktivní.
 
-URČENÍ TEČNÉHO VEKTORU:
+Určení tečného vektoru:
 $\lambda_2 = -1 \implies \begin{pmatrix} -2 & -6 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} \implies v = (3, -1)$
 % (Pozn.: Náčrt bodu na osi x v hodnote 3 s trajektóriou prichádzajúcou dovnútra pozdĺž vektora (3, -1)).
 
-$[1, 1] \implies J(1, 1) = \begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix} \implies \begin{cases} \lambda_1 = -1 + \sqrt{2} \\ \lambda_2 = -1 - \sqrt{2} \end{cases}$ UŽ NE PARABOLY, ALE HYPERBOLY
+$[1, 1] \Implies J(1, 1) = \begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix} \implies \begin{cases} \lambda_1 = -1 + \sqrt{2} \\ \lambda_2 = -1 - \sqrt{2} \end{cases}$ už ne paraboly, ale hyperboly
 $\begin{vmatrix} -1 - \lambda & -2 \\ -1 & -1 - \lambda \end{vmatrix} = 0$
 % (Pozn.: Náčrt typického sedlového bodu na súradniciach [1,1] so šípkami dnu a von).
-ROVNOVÁHA SEDLO $\implies$ AUTOMATICKY NESTABILNÍ.
+Rovnováha sedlo $\implies$ automaticky nestabilní.
 
 % --- Transcript for page_49.jpg ---
-NA ZÁKLADĚ ZJIŠTĚNÝCH INFORMACÍ SI MŮŽEME VODIT PŘEDSTAVU O FÁZOVÉM PORTRÉTU.
+Na základě zjištěných informací si můžeme vodit představu O fázovém portrétu.
 
-% (Pozn.: Tu úplne chýba hlavný graf z poznámok! Ide o kompletný fázový portrét Lotka-Volterra modelu v prvom kvadrante. Sú tu zakreslené všetky 4 stacionárne body s ich vlastnými vektormi. Trajektórie vychádzajú z počiatku (0,0) a smerujú k priťahujúcim uzlom (0,2) a (3,0). Bod (1,1) je sedlo. Diagonálna krivka smerujúca do bodu (1,1) - stabilná varieta - rozdeľuje kvadrant na dve "spádové oblasti" (basins of attraction).
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, thick] (-0.5,0) -- (4,0) node[right] {$x$ (králíci)};
+    \draw[->, thick] (0,-0.5) -- (0,3) node[above] {$y$ (ovce)};
+    
+    % Rovnovážne body
+    \filldraw[black] (0,0) circle (2pt) node[below left] {$[0,0]$ (NS)};
+    \filldraw[black] (3,0) circle (2pt) node[below] {$[3,0]$ (AS)};
+    \filldraw[black] (0,2) circle (2pt) node[left] {$[0,2]$ (AS)};
+    \filldraw[red] (1,1) circle (2pt) node[above right, red] {$[1,1]$ (Sedlo)};
+    
+    % Stabilná varieta (Separatrix)
+    \draw[thick, red, dashed] (0,0) .. controls (0.5,0.5) .. (1,1) node[midway, sloped, above] {Stable manifold (J)};
+    \draw[thick, red, dashed] (1,1) -- (3.5, 2.5);
+    
+    % Trajektórie do bodu [3,0]
+    \draw[thick, mainblue, ->] (0.5, 0.2) .. controls (1.5, 0.5) and (2.5, 0.2) .. (2.9, 0.05);
+    \draw[thick, mainblue, ->] (2.5, 1.5) .. controls (2.8, 1.0) and (2.9, 0.5) .. (3.0, 0.1);
+    
+    % Trajektórie do bodu [0,2]
+    \draw[thick, mainorange, ->] (0.2, 0.8) .. controls (0.3, 1.5) and (0.1, 1.8) .. (0.05, 1.9);
+    \draw[thick, mainorange, ->] (1.5, 2.5) .. controls (1.0, 2.3) and (0.5, 2.1) .. (0.1, 2.05);
+\end{tikzpicture}
+\end{center}
 
-ČÁST TRAJEKTORIÍ VYCHÁZEJÍCÍCH Z NESTABILNÍHO POČÁTKU SI PŘIMKNOU STRANU.
-PAK JE TU VŠAK TRAJEKTORIE, KTERÁ SE JEVÍ (STABLE MANIFOLD SEDLOVÉHO BODU), DRUHÁ ČÁST PŘICHÁZÍ Z NEKONEČNOSTI.
-DRUHOU (ASYMPTOTOU) - UNSTABLE MANIFOLD BUDE SPOJNICE OBOU STAB. UZLŮ.
+Část trajektorií vycházejících Z nestabilního počátku si přimknou stranu.
+Pak je tu však trajektorie, která se jeví (stable manifold sedlového bodu), druhá část přichází Z nekonečnosti.
+Druhou (asymptotou) - unstable manifold bude spojnice obou stab. uzlů.
 
 % --- Transcript for page_50.jpg ---
-ZOPAKOVÁNÍ pg
+Zopakování pg
 
-PRINCIP SOUTĚŽE
+Princip soutěže
 $\dot{x} = x(3 - x - 2y) \quad x \dots \text{králíci}$
 $\dot{y} = y(2 - x - y) \quad y \dots \text{ovce}$
 
-% (Pozn.: Opäť zakreslený fázový portrét. Diagonálna stabilná varieta k bodu [1,1] je tentokrát označená veľkým písmenom J).
+% (Pozn.: Opäť zakreslený fázový portrét Lotka-Volterra).
 
 \begin{itemize}
-    \item Z OBRÁZKU TÉMĚŘ VŠE SMĚŘUJE K VYHYNUTÍ JEDNOHO DRUHU.
-    \item JEDINOU VÝJIMKOU JSOU STAVY LEŽÍCÍ NA KŘIVCE J DLE OBRÁZKU, STABLE MANIFOLD.
-    \item NA ZÁKLADĚ FÁZOVÉHO PORTRÉTU LZE VYSLOVIT:
-    OBLAST PŘITAŽLIVOSTI PRO ROVNOVÁHU $[3,0]$ JE ČÁST PRVNÍHO KVADRANTU LEŽÍCÍ POD J.
-    PODOBNĚ PRO $[0,2]$.
-    \item MODELY TOHOTO TYPU JSOU ANALYZOVÁNY TEORETICKY I NUMERICKY (PŘIBLIŽNĚ).
-    \item Z TAKZVANÉ TEORIE INDEXŮ NELINEÁRNÍ DYNAMIKY VYPLÝVÁ, ŽE V MODELECH SOUTĚŽE NEMOHOU EXISTOVAT UZAVŘENÉ ORBITY.
+    \Item Z obrázku téměř vše směřuje K vyhynutí jednoho druhu.
+    \Item jedinou výjimkou jsou stavy ležící na křivce J dle obrázku, stable manifold.
+    \Item na základě fázového portrétu lze vyslovit:
+    Oblast přitažlivosti pro rovnováhu $[3,0]$ je část prvního kvadrantu ležící pod J.
+    Podobně pro $[0,2]$.
+    \Item modely tohoto typu jsou analyzovány teoreticky I numericky (přibližně).
+    \Item Z takzvané teorie indexů nelineární dynamiky vyplývá, že V modelech soutěže nemohou existovat uzavřené orbity.
 \end{itemize}
 \end{priklad}
 
@@ -1366,23 +1543,23 @@ Jde o izolovanou uzavřenou orbitu (izolovaná znamená, že sousedící trajekt
 % (Pozn.: Úplne hore chýba náčrt troch typov limitných cyklov. Prvý je asymptoticky stabilný (červená kružnica, šípky zvonku aj zvnútra smerujú k nej), druhý je nestabilný (šípky smerujú od nej) a tretí je semistabilný (z jednej strany dnu, z druhej von)).
 
 \begin{itemize}
-    \item ASYMPTOTICKY STABILNÍ LIMITNÍ CYKLUS
-    \item NESTABILNÍ LIMITNÍ CYKLUS
-    \item SEMISTABILNÍ LIMITNÍ CYKLUS
+    \Item asymptoticky stabilní limitní cyklus
+    \Item nestabilní limitní cyklus
+    \Item semistabilní limitní cyklus
 \end{itemize}
 
-POJEM STABILITY PRO LIMITNÍ CYKLUS (: PRO JAKÉKOLIV JINÉ ŘEŠENÍ CHÁPEME VE STEJNÉM DUCHU JAKO V PŘÍPADĚ STABILITY ROVNOVÁH)
+Pojem stability pro limitní cyklus (: pro jakékoliv jiné řešení chápeme ve stejném duchu jako V případě stability rovnováh)
 
-STABILNÍ LIMITNÍ CYKLY MODELUJÍ SYSTÉMY SE SEBEUDRŽUJÍCÍMI OSCILACEMI. TENTO POJEM SE POPRVÉ OBJEVIL PŘI VÝZKUMU NELINEÁRNÍCH OSCILÁTORŮ (ROZVOJ RADIOVÝCH TECHNOLOGIÍ).
+Stabilní limitní cykly modelují systémy se sebeudržujícími oscilacemi. tento pojem se poprvé objevil při výzkumu nelineárních oscilátorů (rozvoj radiových technologií).
 
-ŘADA TĚCHTO MODELŮ MĚLA OBECNÝ TVAR
-$\ddot{x} + g(x) \cdot \dot{x} + h(x) = 0 \quad$ LIÉNARDOVA ROVNICE
+Řada těchto modelů měla obecný tvar
+$\Ddot{x} + g(x) \cdot \dot{x} + h(x) = 0 \quad$ liénardova rovnice
 
-SE SPECIÁLNÍM PŘÍPADEM
-$\ddot{x} + \mu(x^2 - 1)\dot{x} + x = 0 \quad$ VAN DER POLŮV OSCILÁTOR
+Se speciálním případem
+$\Ddot{x} + \mu(x^2 - 1)\dot{x} + x = 0 \quad$ van der polův oscilátor
 
-*(MODEL NELIN. EL. OKRUHU UŽITÉHO V PRVNÍCH TRANZISTORECH, $\mu \ge 0$)*
-*(TENTO OSCILÁTOR MÁ NELIN. TLUMENÍ $\mu(x^2 - 1)\dot{x} \implies$ pro $|x| > 1$ tlumí, pro $|x| < 1$ budí)*
+*(Model nelin. el. okruhu užitého V prvních tranzistorech, $\mu \ge 0$)*
+*(Tento oscilátor má nelin. tlumení $\mu(x^2 - 1)\dot{x} \implies$ pro $|x| > 1$ tlumí, pro $|x| < 1$ budí)*
 
 \begin{veta}[Liénardova věta]
 Uvažujme Liénardovu rovnici za předpokladů
@@ -1407,10 +1584,10 @@ Přesněji vyjádřeno, Liénardova věta platí pro odpovídající systém
 \dot{y} &= -g(x)y - h(x)
 \end{align*}
 
-DŮSLEDEK: VAN DER POLŮV OSCILÁTOR MÁ PRÁVĚ JEDEN A.S. LIMITNÍ CYKLUS.
+Důsledek: van der polův oscilátor má právě jeden A.S. limitní cyklus.
 
-DŮKAZ: \textbf{STAČÍ} OVĚŘIT, ŽE fce $g(x) = \mu(x^2 - 1), h(x) = x$ SPLŇUJÍ PŘEDPOKLADY LIÉN. VĚTY.
-PŘEDPOKLADY 1, 2 JSOU SPLNĚNY TRIVIÁLNĚ A
+Důkaz: \textbf{stačí} ověřit, že fce $g(x) = \mu(x^2 - 1), h(x) = x$ splňují předpoklady lién. věty.
+Předpoklady 1, 2 jsou splněny triviálně A
 3)
 \[ G(x) = \int_0^x \mu(m^2 - 1) dm = \mu \left[ \frac{m^3}{3} - m \right]_0^x = \mu \left( \frac{x^3}{3} - x \right) \]
 \[ G(x) = 0 \iff \mu \left( \frac{x^3}{3} - x \right) = \mu x \left( \frac{x^2}{3} - 1 \right) = 0 \]
@@ -1422,47 +1599,47 @@ PŘEDPOKLADY 1, 2 JSOU SPLNĚNY TRIVIÁLNĚ A
 
 \[ G(x) = \begin{cases} < 0 &, x \in (0, \sqrt{3}) \\ = 0 &, x = \sqrt{3} \\ > 0 &, x > \sqrt{3} \end{cases} \]
 
-DALŠÍ VLASTNOSTI $G$ JSOU SPLNĚNY TRIVIÁLNĚ.
+Další vlastnosti $G$ jsou splněny triviálně.
 
 % --- Transcript for page_53.jpg ---
 \section{Bifurkace v planárních nelineárních systémech}
 
-S MĚNÍCÍM SE PARAMETREM NASTÁVÁ SYSTÉM ZÁVISLÝ NA PARAM.
+S Měnícím se parametrem nastává systém závislý na param.
 \begin{align*}
 \dot{x} &= F(x, y, p) \\
 \dot{y} &= G(x, y, p)
 \end{align*}
 
-BIFURKACÍ PAK ROZUMÍME TAKOVOU HODNOTU PARAMETRU $p$, PŘI KTERÉM DOJDE KE KVALITATIVNÍ ZMĚNĚ VE FÁZOVÉM PORTRÉTU.
+Bifurkací pak rozumíme takovou hodnotu parametru $p$, při kterém dojde ke kvalitativní změně ve fázovém portrétu.
 
-BIFURKACE V $\dim=2$ MOHOU SOUVISET S ROVNOVÁHAMI viz. 1. PŘÍKLAD
-A PAK S UZAVŘENÝMI ORBITAMI (LIMITNÍ CYKLY)
+Bifurkace V $\dim=2$ mohou souviset S rovnováhami viz. 1. příklad
+A Pak S uzavřenými orbitami (limitní cykly)
 
-A: SEDLOVÁ, TRANSKRITICKÁ A VIDLICOVÁ BIFURKACE.
-TATO BIFURKACE SOUVISÍ SE VZNIKEM, ZÁNIKEM, STABILIZACÍ ROVNOVÁH.
+A: Sedlová, transkritická A vidlicová bifurkace.
+Tato bifurkace souvisí se vznikem, zánikem, stabilizací rovnováh.
 
-PROTOTYP SEDLOVÉ BIFURKACE:
+Prototyp sedlové bifurkace:
 \begin{align*}
 \dot{x} &= p - x^2 \\
 \dot{y} &= -y
 \end{align*}
 
-NEJPRVE POSOUDÍME ROVNOVÁHY A PAK JEJÍ STABILITU
+Nejprve posoudíme rovnováhy A pak její stabilitu
 
 % --- Transcript for page_54.jpg ---
 $p - x^2 = 0 \implies x = \pm\sqrt{p}, \ p \ge 0$
 $-y = 0 \implies y = 0$
 
-$p > 0$: DVĚ ROVNOVÁHY:
+$P > 0$: dvě rovnováhy:
 $X_A^* = [\sqrt{p}, 0]$
 $X_B^* = [-\sqrt{p}, 0]$
 
-$p = 0$: JEDINÁ ROVNOVÁHA:
+$P = 0$: jediná rovnováha:
 $X_C^* = [0, 0]$
 
 % --- Transcript for page_55.jpg ---
-PRO URČENÍ TYPU A STABILITY ROVNOVÁH POUŽIJEME LIN. VĚTU
-JACOBIHO MATICE: $J = \begin{pmatrix} -2x & 0 \\ 0 & -1 \end{pmatrix}$
+Pro určení typu A stability rovnováh použijeme lin. větu
+Jacobiho matice: $J = \begin{pmatrix} -2x & 0 \\ 0 & -1 \end{pmatrix}$
 
 \textbf{$p > 0$:}
 $J[\sqrt{p}, 0] = \begin{pmatrix} -2\sqrt{p} & 0 \\ 0 & -1 \end{pmatrix} \implies \begin{aligned} \lambda_1 &= -2\sqrt{p} < 0 \\ \lambda_2 &= -1 < 0 \end{aligned}$
@@ -1473,7 +1650,7 @@ $J[-\sqrt{p}, 0] = \begin{pmatrix} 2\sqrt{p} & 0 \\ 0 & -1 \end{pmatrix} \implie
 \textbf{$p = 0$:}
 $J[0, 0] = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix} \implies \lambda_1 = 0, \lambda_2 = -1$
 $\implies \text{1 NENULOVÉ, 1 ZÁPORNÉ VL. ČÍSLO}$
-LIN. VĚTA NEUMÍ ROZHODNOUT O STABILITĚ, JDE O NEHYPERBOLICKOU ROVNOVÁHU.
+Lin. věta neumí rozhodnout O stabilitě, jde O nehyperbolickou rovnováhu.
 
 *(Pozn.: Nasledujú tri fázové portréty pre okolie počiatku, zľava doprava):*
 \begin{itemize}
@@ -1481,48 +1658,48 @@ LIN. VĚTA NEUMÍ ROZHODNOUT O STABILITĚ, JDE O NEHYPERBOLICKOU ROVNOVÁHU.
     \item $p < 0$: \textit{Žiadne rovnovážne stavy, trajektórie len plynú zhora nadol a zľava doprava.}
     \item $p = 0$: \textit{Jeden spoločný bod v [0,0]. Zľava sa správa ako stabilný uzol (trajektórie vtekajú), sprava ako sedlo (trajektórie odtekajú).}
 \end{itemize}
-\textit{FÁZ. PORTRÉT UKAZUJE NA SEMISTABILITU}
+\Textit{fáz. portrét ukazuje na semistabilitu}
 
 % --- Transcript for page_56.jpg ---
-PROTOTYP TRANSKRITICKÉ BIFURKACE
+Prototyp transkritické bifurkace
 \begin{align*}
 \dot{x} &= px - x^2 \\
 \dot{y} &= -y
 \end{align*}
 
-PROTOTYP VIDLICOVÉ BIFURKACE
-SUPERKRITICKÝ PŘÍPAD:
+Prototyp vidlicové bifurkace
+Superkritický případ:
 \begin{align*}
 \dot{x} &= px - x^3 \\
 \dot{y} &= -y
 \end{align*}
 
-ANALÝZA ROVNOVÁH:
+Analýza rovnováh:
 $x(p - x^2) = 0 \implies x_1 = 0, \quad x_{2,3} = \pm \sqrt{p}$
 $-y = 0 \implies y = 0$
 
 \textbf{$p > 0$}
 $\iff x(p - x^2) = 0$
-3 ROVNOVÁHY:
+3 Rovnováhy:
 $X_A = [0,0]$
 $X_B = [\sqrt{p}, 0]$
 $X_C = [-\sqrt{p}, 0]$
 
-POMOCÍ J.M. A LIN. VĚTY LZE ZJISTIT, ŽE POČÁTEK JE SEDLO A B, C JSOU AS. UZLY.
+Pomocí J.M. A lin. věty lze zjistit, že počátek je sedlo A B, C jsou AS. uzly.
 
 \textbf{$p = 0$}
-JEDINÁ ROVNOVÁHA
+Jediná rovnováha
 $X_A^* = [0,0]$
 *(Pozn.: Náčrt stabilného uzla, priamky smerujú do stredu).*
 
 \textbf{$p < 0$}
-$X_A^* = [0,0]$ ZŮSTÁVÁ JEDINÁ ROVNOVÁHA
+$X_A^* = [0,0]$ Zůstává jediná rovnováha
 *(Pozn.: Náčrt fázového portrétu pre $p>0$ s troma rovnováhami: stredové sedlo, krajné stabilné uzly).*
 
 % --- Transcript for page_57.jpg ---
-O STABILITĚ NEUMÍME POMOCÍ LIN. VĚTY ROZHODNOUT.
+O Stabilitě neumíme pomocí lin. věty rozhodnout.
 
-$p < 0$: STEJNÉ JAKO PRO $p = 0$, JENOM TO BUDE RYCHLEJŠÍ.
+$P < 0$: stejné jako pro $p = 0$, jenom to bude rychlejší.
 
 % --- Transcript for page_58.jpg ---
 22. 4. 2025 \quad Přednáška 11
@@ -1558,7 +1735,29 @@ Je-li $\mu < 0$
 $\mu = 0$: to stejné
 
 $\mu > 0$:
-*(Pozn.: Náčrt fázovej roviny so stabilným limitným cyklom (zelená kružnica). Šípky zvonku aj zvnútra sa asympoticky blížia ku kružnici).*
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    % Osi
+    \draw[->, gray] (-2,0) -- (2,0) node[right] {$x$};
+    \draw[->, gray] (0,-2) -- (0,2) node[above] {$y$};
+    
+    % Limitný cyklus (červená kružnica r = sqrt(mu))
+    \draw[thick, red] (0,0) circle (1.2cm);
+    \node[red, above right] at (0.85, 0.85) {$r^* = \sqrt{\mu}$ (AS)};
+    
+    % Nestabilný počiatok
+    \filldraw[black] (0,0) circle (1.5pt) node[below right] {$0$ (NS)};
+    
+    % Trajektórie zvnútra von (nestabilná špirála vo vnútri limitného cyklu)
+    \draw[domain=0:18, variable=\t, samples=200, thick, mainblue, ->] 
+        plot ({0.1 * exp(0.12*\t) * cos(\t r)}, {0.1 * exp(0.12*\t) * sin(\t r)});
+        
+    % Trajektórie zvonka dnu (priťahovanie zvonka)
+    \draw[domain=0:8, variable=\t, samples=200, thick, mainorange, <-] 
+        plot ({1.2 + 0.8 * exp(-0.3*\t) * cos(\t r)}, {1.2 + 0.8 * exp(-0.3*\t) * sin(\t r)});
+\end{tikzpicture}
+\end{center}
 
 Kromě nulové rovnováhy se zde objeví i limitní cyklus $r = \sqrt{\mu}$. Pomocí linearizační věty lze ukázat, že $r_A^*$ je nyní nestabilní, zatímco limitní cyklus je AS.
 
@@ -1576,22 +1775,22 @@ $r_A^* = 0$
 % --- Transcript for page_61.jpg ---
 *(Pozn.: Fázový portrét stabilnej špirály točiacej sa do stredu).*
 $\mu < 0$
-EXISTUJE JEDINÁ ROVNOVÁHA A.S. SPIRÁLA
+Existuje jediná rovnováha A.S. spirála
 
 *(Pozn.: Fázový portrét podobnej stabilnej špirály, točiacej sa o čosi pomalšie do stredu).*
 $\mu = 0$
-STEJNĚ
+Stejně
 
 *(Pozn.: Fázový portrét s nestabilnou špirálou vnútri, ktorá naráža na stabilný limitný cyklus znázornený červenou kružnicou).*
 $\mu > 0$
-KROMĚ NULOVÉ ROVNOVÁHY SE ZDE OBJEVÍ LIMITNÍ CYKLUS $r^* = \sqrt{\mu}$.
+Kromě nulové rovnováhy se zde objeví limitní cyklus $r^* = \sqrt{\mu}$.
 
-POMOCÍ LINEARIZAČNÍ VĚTY LZE UKÁZAT ŽE $r_A^*$ JE NESTABILNÍ, ZATÍM CO LIMITNÍ CYKLUS $r_B^*$ JE A.S.
+Pomocí linearizační věty lze ukázat že $r_A^*$ je nestabilní, zatím co limitní cyklus $r_B^*$ je A.S.
 
 % --- Transcript for page_62.jpg ---
 \subsubsection{Subkritická Hopfova bifurkace}
 
-JAKO SYSTÉM POUŽIJEME:
+Jako systém použijeme:
 \begin{align*}
 \dot{r} &= \mu r + r^3 - r^5 \\
 \dot{\theta} &= \omega + b r^2
@@ -1599,26 +1798,26 @@ JAKO SYSTÉM POUŽIJEME:
 
 $r \cdot (\mu + r^2 - r^4) = 0 \implies r_A^* = 0$
 
-ŘEŠENÍM VÝRAZU $(\mu + r^2 - r^4) = 0$ ZÍSKÁME DALŠÍ DVA KLADNÉ KOŘENY (V ZÁVISLOSTI NA $\mu$), KTERÉ REPREZENTUJÍ LIMITNÍ CYKLY (UZAVŘENÉ ORBITY).
+Řešením výrazu $(\mu + r^2 - r^4) = 0$ získáme další dva kladné kořeny (V závislosti na $\mu$), které reprezentují limitní cykly (uzavřené orbity).
 
 \textbf{Pro $\mu < 0$}
 *(Pozn.: Graf znázorňuje stabilnú špirálu vnútri, ktorá je ohraničená prvým, nestabilným limitným cyklom (prerušovaná čiara). Vonku je druhý, stabilný limitný cyklus (červená plná čiara).*
-Šípky odkazujú na: $\leftarrow$ STABILNÍ VNĚJŠÍ LIM. CYKLUS, $\leftarrow$ NESTABILNÍ LIM. CYKLUS.
+ŠÍpky odkazujú na: $\leftarrow$ stabilní vnější lim. cyklus, $\leftarrow$ nestabilní lim. cyklus.
 
 \textbf{Pro $\mu = 0$}
 *(Pozn.: Graf ukazuje len jeden stabilný vonkajší cyklus (červená čiara), do ktorého špirálovito zvnútra smerujú trajektórie).*
-PŘI $\mu$ ROSTOUCÍM K NULE (ZE ZÁPORU) ZMENŠUJE NESTABILNÍ LIMITNÍ CYKLUS SVŮJ POLOMĚR. PŘI $\mu = 0$ ZANIKNE A SVOJI STABILITU PŘEDÁ POČÁTKU.
+Při $\mu$ rostoucím K nule (ze záporu) zmenšuje nestabilní limitní cyklus svůj poloměr. při $\mu = 0$ zanikne A svoji stabilitu předá počátku.
 
-PŘECHOD PŘES $\mu = 0$ ZPŮSOBÍ, ŽE LIMITNÍ CYKLUS JE JEDINÝM ATRAKTOREM. TEDY TRAJEKTORIE, KTERÉ BYLY PŮVODNĚ V TÉMĚŘ STABILNÍ ROVNOVÁZE, JSOU PŘINUCENY KMITAT.
+Přechod přes $\mu = 0$ způsobí, že limitní cyklus je jediným atraktorem. tedy trajektorie, které byly původně V téměř stabilní rovnováze, jsou přinuceny kmitat.
 
 % --- Transcript for page_63.jpg ---
 \section{Routhovo-Hurwitzovo kritérium}
 
-Z PŘEDCHOZÍCH KAPITOL VYPLÝVÁ NÁSLEDUJÍCÍ POŽADAVEK TÝKAJÍCÍ SE KOŘENŮ POLYNOMŮ:
-UMĚT ROZPOZNAT, ZDA VŠECHNY KOŘENY DANÉHO POLYNOMU JSOU ZÁPORNÉ, PŘÍPADNĚ MAJÍ ZÁPORNE REÁLNÉ ČÁSTI. TO GARANTUJE A.S.
+Z Předchozích kapitol vyplývá následující požadavek týkající se kořenů polynomů:
+Umět rozpoznat, zda všechny kořeny daného polynomu jsou záporné, případně mají záporne reálné části. to garantuje A.S.
 
 POZN.
-ODVODÍME PODMÍNKY NA $\mathbb{R}$ KOEFICIENTY $a, b, c$ TAKOVÉ, ABY OBA KOŘENY KVADR. ROVNICE BYLY ZÁPORNÉ NEBO MĚLY ZÁPORNOU REÁLNOU ČÁST.
+Odvodíme podmínky na $\mathbb{R}$ koeficienty $a, b, c$ takové, aby oba kořeny kvadr. rovnice byly záporné nebo měly zápornou reálnou část.
 
 $a\lambda^2 + b\lambda + c = 0$
 $\lambda_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$
@@ -1629,58 +1828,58 @@ $\lambda_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$
     \item $b^2 - 4ac < 0 \implies -\frac{b}{2a} < 0$
 \end{enumerate}
 
-PRO ILUSTRACI ROZEBEREME 3.
+Pro ilustraci rozebereme 3.
 $-\frac{b}{2a} < 0 \iff \frac{b}{2a} > 0 \iff \frac{b}{a} > 0 \iff a, b \text{ MAJÍ STEJNÉ ZNAMÉNKO}$
 $b^2 - 4ac < 0 \implies 4ac > b^2 \implies a \cdot c > 0$
 
 % --- Transcript for page_64.jpg ---
-PŘÍPAD ČÍSLO 3 NASTÁVÁ, KDYŽ MAJÍ $a, b, c$ STEJNÉ ZNAMÉNKO, PŘIČEMŽ $4ac > b^2$.
+Případ číslo 3 nastává, když mají $a, b, c$ stejné znaménko, přičemž $4ac > b^2$.
 
-PODOBNĚ LZE ZJISTIT:
+Podobně lze zjistit:
 \begin{itemize}
     \item $a, b, c$ stejné znaménko $\implies 4ac = b^2$
     \item $a, b, c$ stejné znaménko $\implies 4ac < b^2$
 \end{itemize}
 
-ODTUD VYPLÝVÁ:
-KVADRATICKÝ POLYNOM $ax^2 + bx + c = 0$ MÁ OBA KOŘENY SE ZÁPORNOU REÁLNOU ČÁSTÍ $\iff$ KOEFICIENTY STEJNÉ, NENULOVÉ ZNAMÉNKO.
+Odtud vyplývá:
+Kvadratický polynom $ax^2 + bx + c = 0$ má oba kořeny se zápornou reálnou částí $\iff$ koeficienty stejné, nenulové znaménko.
 
-$\lambda^2 + b\lambda + c = 0$ MÁ OBA KOŘENY S ZÁPORNOU REÁLNOU ČÁSTÍ $\iff b, c > 0$.
+$\Lambda^2 + b\lambda + c = 0$ má oba kořeny S zápornou reálnou částí $\iff b, c > 0$.
 
-V PŘÍPADĚ JE TATO PODMÍNKA POUZE NUTNÁ: VĚTA -
-NECHŤ POLYNOM $P_n(\lambda) = a_0\lambda^n + a_1\lambda^{n-1} + \dots + a_{n-1}\lambda + a_n, \quad a_i \in \mathbb{R}, a_0 > 0$
-MÁ VŠECH $n$ KOŘENŮ SE ZÁPORNOU REÁLNOU ČÁSTÍ, PAK $a_i > 0, \quad \forall i = 1, \dots, n$.
+V Případě je tato podmínka pouze nutná: věta -
+Nechť polynom $P_n(\lambda) = a_0\lambda^n + a_1\lambda^{n-1} + \dots + a_{n-1}\lambda + a_n, \quad a_i \in \mathbb{R}, a_0 > 0$
+Má všech $n$ kořenů se zápornou reálnou částí, pak $a_i > 0, \quad \forall i = 1, \dots, n$.
 
-TATO PODMÍNKA NENÍ POSTAČUJÍCÍ $P_3(\lambda) = \lambda^3 + 2\lambda^2 + 2\lambda + 40 \implies \lambda_1 = -4, \ \lambda_{2,3} = 1 \pm 3i$
+Tato podmínka není postačující $P_3(\lambda) = \lambda^3 + 2\lambda^2 + 2\lambda + 40 \implies \lambda_1 = -4, \ \lambda_{2,3} = 1 \pm 3i$
 
-NUTNOU A POSTAČUJÍCÍ PODMÍNKU DÁVÁ R.H. KRITÉRIUM:
+Nutnou A postačující podmínku dává R.H. kritérium:
 $P_n(\lambda) = a_0\lambda^n + a_1\lambda^{n-1} + \dots + a_{n-1}\lambda + a_n, \quad a_i \in \mathbb{R}, a_0 > 0$
-PRO TENTO POLYNOM ZKONSTRUUJEME HURWITZOVU MATICI:
+Pro tento polynom zkonstruujeme hurwitzovu matici:
 
 % --- Transcript for page_65.jpg ---
 % --- Transcript for page_65.jpg ---
 $$H_n = \begin{pmatrix} a_1 & a_0 & 0 & \dots & 0 \\ a_3 & a_2 & a_1 & \dots & \vdots \\ a_5 & a_4 & a_3 & a_2 & \vdots \\ \vdots & \vdots & \vdots & \ddots & a_{n-2} \\ 0 & 0 & 0 & \dots & a_n \end{pmatrix}$$
 
-KDE KLADEME $a_k = 0$, KDE $k > n$.
+Kde klademe $a_k = 0$, kde $k > n$.
 
 *(Pozn.: Nakreslené sú do seba vnorené bloky vľavo hore označujúce HLAVNÍ MINORY matice).*
 
-PAK VŠECHNY KOŘENY $P_n$ MAJÍ ZÁPORNOU REÁLNOU ČÁST $\iff$ VŠECHNY HL. MINORY MATICE $H_n$ JSOU KLADNÉ.
+Pak všechny kořeny $P_n$ mají zápornou reálnou část $\iff$ všechny hl. minory matice $H_n$ jsou kladné.
 
 \begin{poznamka}[Důsledek pro kvadratický polynom]
 $P_2(\lambda) = \lambda^2 + a_1\lambda + a_2 \quad (a_0=1)$
 $\det(H_1) = \det(a_1) = a_1 > 0$
-$\det(H_2) = \det \begin{pmatrix} a_1 & 1 \\ 0 & a_2 \end{pmatrix} = a_1 a_2 > 0$
+$\det(H_2) = \begin{vmatrix} a_1 & 1 \\ 0 & a_2 \end{vmatrix} = a_1 a_2 > 0$
 $\implies a_1 > 0, a_2 > 0$
 \end{poznamka}
 
 \begin{poznamka}[Důsledek pro kubický polynom]
 $P_3(\lambda) = \lambda^3 + a_1\lambda^2 + a_2\lambda + a_3 \quad (a_0=1)$
 $\det(H_1) = \det(a_1) = a_1 > 0$
-$\det(H_2) = \det \begin{pmatrix} a_1 & 1 \\ a_3 & a_2 \end{pmatrix} = a_1 a_2 - a_3 > 0$
+$\det(H_2) = \begin{vmatrix} a_1 & 1 \\ a_3 & a_2 \end{vmatrix} = a_1 a_2 - a_3 > 0$
 
 % --- Transcript for page_66.jpg ---
-$\det(H_3) = \det \begin{pmatrix} a_1 & 1 & 0 \\ a_3 & a_2 & a_1 \\ 0 & 0 & a_3 \end{pmatrix} = a_3 \det(H_2) > 0$
+$\det(H_3) = \begin{vmatrix} a_1 & 1 & 0 \\ a_3 & a_2 & a_1 \\ 0 & 0 & a_3 \end{vmatrix} = a_3 \det(H_2) > 0$
 
 \textbf{ZÁVĚR:} $\boxed{a_1 > 0, \quad a_2 > 0, \quad a_3 > 0 \quad \land \quad a_3 < a_1 a_2}$
 \end{poznamka}
@@ -1703,37 +1902,57 @@ $\text{Re}(\lambda_i) < 0 \quad \forall i=1,\dots,n, \quad a_0 > 0$
 \dot{x}_3 &= \beta x_2 - x_3
 \end{align*}
 
-MÁME TEDY URČIT MNOŽINU VŠECH DVOJIC $(\alpha, \beta)$, TAKOVÝCH ŽE DANÁ SOUSTAVA JE ASYMPTOTICKY STABILNÍ.
+Máme tedy určit množinu všech dvojic $(\alpha, \beta)$, takových že daná soustava je asymptoticky stabilní.
 
 \textbf{POZN.:}
 \begin{itemize}
-    \item V LINEÁRNÍM PŘÍPADĚ PLATÍ, ŽE VŠECHNA ŘEŠENÍ DANÉ SOUSTAVY JSOU BUĎ STABILNÍ NEBO NESTABILNÍ.
-    \item V TOMTO SMYSLU TAKÉ CHÁPEME POJEM "SOUSTAVA JE ASYMPTOTICKY STABILNÍ".
-    \item K OVĚŘENÍ TÉTO VLASTNOSTI STAČÍ ZVOLIT JEDNO KONKRÉTNÍ ŘEŠENÍ (NULOVÉ ŘEŠENÍ).
+    \Item V lineárním případě platí, že všechna řešení dané soustavy jsou buď stabilní nebo nestabilní.
+    \Item V tomto smyslu také chápeme pojem "soustava je asymptoticky stabilní".
+    \Item K ověření této vlastnosti stačí zvolit jedno konkrétní řešení (nulové řešení).
 \end{itemize}
 
-PŘIPOMEŇME, ŽE LINEÁRNÍ SOUSTAVA $\dot{x} = Ax$ JE A.S. (STAČÍ ABY JEDNO ŘEŠENÍ BYLO A.S.) $\iff$ VŠECHNA $\lambda$ MATICE $A$ MAJÍ ZÁPORNOU REÁLNOU ČÁST.
-TUTO VLASTNOST OVĚŘÍME POMOCÍ R.H. KRITÉRIA.
+Připomeňme, že lineární soustava $\dot{x} = Ax$ je A.S. (stačí aby jedno řešení bylo A.S.) $\iff$ všechna $\lambda$ matice $A$ mají zápornou reálnou část.
+Tuto vlastnost ověříme pomocí R.H. kritéria.
 
 % --- Transcript for page_68.jpg ---
 $A = \begin{pmatrix} -1 & \alpha & 0 \\ \beta & -1 & \alpha \\ 0 & \beta & -1 \end{pmatrix}$
 
-CHARAKTERISTICKÁ ROV. PRO $\lambda$:
-\[ \det \begin{pmatrix} -1-\lambda & \alpha & 0 \\ \beta & -1-\lambda & \alpha \\ 0 & \beta & -1-\lambda \end{pmatrix} = 0 \]
+Charakteristická rov. pro $\lambda$:
+\[ \begin{vmatrix} -1-\lambda & \alpha & 0 \\ \beta & -1-\lambda & \alpha \\ 0 & \beta & -1-\lambda \end{vmatrix} = 0 \]
 
-ODTUD ROZPOČÍTÁNÍM A NÁSLEDNÝM VYTKNUTÍM DOSTÁVÁME:
+Odtud rozpočítáním A následným vytknutím dostáváme:
 \[ -(\lambda+1)(\lambda^2 + 2\lambda + 1 - 2\alpha\beta) = 0 \]
 
-Z TOHO VYPLÝVÁ $\lambda_1 = -1 < 0 \quad \checkmark$ PRVNÍ KOŘEN
+Z Toho vyplývá $\lambda_1 = -1 < 0 \quad \checkmark$ první kořen
 
-PODMÍNKU NA ZBYLÁ DVĚ VLASTNÍ ČÍSLA $\lambda_2, \lambda_3$ PROVĚŘÍME POMOCÍ R.H. KRIT.
+Podmínku na zbylá dvě vlastní čísla $\lambda_2, \lambda_3$ prověříme pomocí R.H. krit.
 $2 > 0 \land 1 - 2\alpha\beta > 0 \implies \boxed{\alpha\beta < \frac{1}{2}}$
 
-OBLAST STABILITY PRO DANÝ SYSTÉM JE MNOŽINA VŠECH DVOJIC SPLŇUJÍCÍCH $\alpha\beta < \frac{1}{2}$.
-*(Pozn.: V pravom dolnom rohu je načrtnutý graf hyperboly $\alpha\beta = \frac{1}{2}$ v súradniciach $\alpha, \beta$. Oblasť stability je vyšrafovaná časť medzi hyperbolami).*
+Oblast stability pro daný systém je množina všech dvojic splňujících $\alpha\beta < \frac{1}{2}$.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5]
+    % Vyšrafovaná oblasť (alpha * beta < 0.5)
+    \fill[lightblue!40] (-2,-2) rectangle (2,2);
+    \fill[white, domain=0.25:2, samples=50] plot (\x, {0.5/\x}) -- (2,2) -- (0,2) -- cycle;
+    \fill[white, domain=-2:-0.25, samples=50] plot (\x, {0.5/\x}) -- (-2,-2) -- (0,-2) -- cycle;
+    
+    % Osi
+    \draw[->, thick] (-2.5, 0) -- (2.5, 0) node[right] {$\alpha$};
+    \draw[->, thick] (0, -2.5) -- (0, 2.5) node[above] {$\beta$};
+    
+    % Hyperboly alpha*beta = 0.5
+    \draw[thick, mainorange, domain=0.25:2.2, samples=50] plot (\x, {0.5/\x}) node[right] {$\alpha\beta = \frac{1}{2}$};
+    \draw[thick, mainorange, domain=-2.2:-0.25, samples=50] plot (\x, {0.5/\x});
+    
+    % Popis
+    \node[mainblue] at (0,0) {\textbf{Oblast stability} ($\alpha\beta < \frac{1}{2}$)};
+\end{tikzpicture}
+\caption{Oblast asymptotické stability určená Routhovým-Hurwitzovým kritériem}
+\end{figure}
 
 % --- Transcript for page_69.jpg ---
-1, 3 KVADRANT A ČÁSTI 2, 4 KV.
+1, 3 Kvadrant A části 2, 4 kv.
 \end{priklad}
 
 \begin{priklad}[Stabilizace dynamického systému]
@@ -1751,16 +1970,18 @@ Jedním ze základních typů je tzv. zpětně vazebné řízení typu $m = B \c
 \[ B = r \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \cos\varphi \end{pmatrix} \quad r > 0, \varphi \in \langle 0, 2\pi) \]
 
 Dostáváme tedy řízený systém:
-\[ \dot{x} = \underbrace{\left( \begin{pmatrix} a & -b \\ b & a \end{pmatrix} + r \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \cos\varphi \end{pmatrix} \right)}_{M = Bx} \cdot x \quad (*) \]
+\begin{equation}\label{eq:stabilizace}
+\dot{x} = \underbrace{\left( \begin{pmatrix} a & -b \\ b & a \end{pmatrix} + r \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \cos\varphi \end{pmatrix} \right)}_{M = Bx} \cdot x
+\end{equation}
 
-Z mat. hlediska jde o nalezení oblasti stability, tedy množiny všech dvojic $(r, \varphi)$, že řízený systém (*) má nulovou rovnováhu asymptoticky stabilní.
+Z mat. hlediska jde o nalezení oblasti stability, tedy množiny všech dvojic $(r, \varphi)$, že řízený systém \eqref{eq:stabilizace} má nulovou rovnováhu asymptoticky stabilní.
 Sečteme po složkách:
 \[ \dot{x} = \begin{pmatrix} a + r\cos\varphi & -b - r\sin\varphi \\ b + r\sin\varphi & a + r\cos\varphi \end{pmatrix} \cdot x \]
 
 Vypočteme $\lambda$ (vlastní čísla) matice řízeného systému:
 
 % --- Transcript for page_70.jpg ---
-\[ \det \begin{pmatrix} a + r\cos\varphi - \lambda & -b - r\sin\varphi \\ b + r\sin\varphi & a + r\cos\varphi - \lambda \end{pmatrix} = (a + r\cos\varphi - \lambda)^2 + (b + r\sin\varphi)^2 = \]
+\[ \begin{vmatrix} a + r\cos\varphi - \lambda & -b - r\sin\varphi \\ b + r\sin\varphi & a + r\cos\varphi - \lambda \end{vmatrix} = (a + r\cos\varphi - \lambda)^2 + (b + r\sin\varphi)^2 = \]
 \[ = \lambda^2 - 2(a + r\cos\varphi)\lambda + \underbrace{ (a + r\cos\varphi)^2 + (b + r\sin\varphi)^2 }_{> 0 \text{ AUTOMATICKY}} = 0 \]
 
 Z Routhova-Hurwitzova kritéria vyplývá, že obě vlastní čísla matice řízeného systému mají \textbf{zápornou} reálnou část $\iff -2(a + r\cos\varphi) > 0 \implies a + r\cos\varphi < 0$
@@ -1774,17 +1995,17 @@ Lze snadno ukázat, že nulová rovnováha řízeného systému je spirála, ten
 
 \section{Nelineární dynamické systémy v prostoru (Lorenzův systém)}
 
-PODSTATNÉ CHARAKTERISTIKY AUTONOMNÍCH SYSTÉMŮ V ZÁVISLOSTI NA DIMENZÍCH JSOU TYTO:
+Podstatné charakteristiky autonomních systémů V závislosti na dimenzích jsou tyto:
 \begin{itemize}
-    \item DIM 1: ROVNOVÁHY, STABILNÍ/NESTABILNÍ
-    \item DIM 2: ROVNOVÁHY + UZAVŘENÉ ORBITY (SPEC. LIMITNÍ CYKLY)
-    \item DIM 3: ROVNOVÁHY + UZAVŘENÉ ORBITY + CHAOS (STRANGE ATTRACTORS)
+    \Item dim 1: rovnováhy, stabilní/nestabilní
+    \Item dim 2: rovnováhy + uzavřené orbity (spec. limitní cykly)
+    \Item dim 3: rovnováhy + uzavřené orbity + chaos (strange attractors)
 \end{itemize}
 
-LORENZŮV DYNAMICKÝ SYSTÉM
+Lorenzův dynamický systém
 \begin{itemize}
-    \item JE ZJEDNODUŠENÝM KONVEKTIVNÍM PROUDĚNÍM V ATMOSFÉŘE
-    \item UVAŽUJME ČÁSTICI UMÍSTĚNOU MEZI DVĚMA HORIZONTÁLNÍMI DESKAMI (S RŮZNÝMI KONSTANTNÍMI TEPLOTAMI) V GRAVITAČNÍM POLI, KTERÁ JE DESKAMI ZDOLA OHŘÍVÁNA A ZHORA OCHLAZOVÁNA
+    \Item je zjednodušeným konvektivním prouděním V atmosféře
+    \Item uvažujme částici umístěnou mezi dvěma horizontálními deskami (S různými konstantními teplotami) V gravitačním poli, která je deskami zdola ohřívána A zhora ochlazována
 \end{itemize}
 
 MODEL:
@@ -1801,7 +2022,7 @@ $\sigma \dots \text{PRANDTLOVO ČÍSLO}$
 $r \dots \text{RAYLEIGHOVO ČÍSLO}$
 $b \dots \text{CHARAKTERIZUJE VELIKOST SYSTÉMU}$
 
-LORENZ ANALYZOVAL: $\sigma = 10, \quad b = \frac{8}{3}, \quad r = \text{VOLITELNÝ PARAMETR}$
+Lorenz analyzoval: $\sigma = 10, \quad b = \frac{8}{3}, \quad r = \text{VOLITELNÝ PARAMETR}$
 
 \begin{priklad}[Analýza Lorenzova modelu]
 Provedeme analýzu modelu, počínaje rovnováhami.
@@ -1832,112 +2053,112 @@ Rovnováha $X_A^*$ existuje pro všechna $r > 0$, rovnováhy $X_B^*, X_C^*$ exis
 \end{priklad}
 
 % --- Transcript for page_72.jpg ---
-\textbf{LORENZŮV DYNAMICKÝ SYSTÉM}
+\Textbf{lorenzův dynamický systém}
 
 $\dot{x} = \sigma(y - x)$
 $\dot{y} = rx - y - \underline{xz}$
 $\dot{z} = \underline{xy} - bz$
-*(Červený text k xz a xy):* DVĚ DROBNÉ NELINEARITY
+*(ČErvený text k xz a xy):* dvě drobné nelinearity
 
-ROVNOVÁHY:
+Rovnováhy:
 $X_A^* = [0, 0, 0]$
 $X_{B,C}^* = [\pm \sqrt{b(r-1)}, \pm \sqrt{b(r-1)}, r-1] \quad; r > 1$
 
 $\sigma, r, b > 0 \quad \sigma > b + 1$
 $\sigma = 10, \quad b = \frac{8}{3}$
 
-V BODĚ $r = 1$ NASTÁVÁ TEDY VIDLICOVÁ BIFURKACE.
+V Bodě $r = 1$ nastává tedy vidlicová bifurkace.
 
-\textbf{POSOUDÍME STABILITU TĚCHTO ROVNOVÁH:}
+\Textbf{posoudíme stabilitu těchto rovnováh:}
 \begin{center}
-\fbox{ NELINEÁRNÍ SYSTÉM $\xrightarrow{\text{LINEARIZOVAT JACOBIHO MATICÍ}}$ LINEÁRNÍ SYSTÉM }
+\Fbox{ nelineární systém $\xrightarrow{\text{LINEARIZOVAT JACOBIHO MATICÍ}}$ lineární systém }
 \end{center}
 
-JACOBIHO MATICE:
+Jacobiho matice:
 $J = \begin{pmatrix} -\sigma & \sigma & 0 \\ r - z & -1 & -x \\ y & x & -b \end{pmatrix}$
 
-ROVNOVÁHA $X_A^*$:
+Rovnováha $X_A^*$:
 $J(X_A^*) = \begin{pmatrix} -\sigma & \sigma & 0 \\ r & -1 & 0 \\ 0 & 0 & -b \end{pmatrix}$
 
-$-$ LINEARIZOVANÁ SOUSTAVA V OKOLÍ ROVNOVÁHY $X_A^*$
+$-$ Linearizovaná soustava V okolí rovnováhy $X_A^*$
 
 % --- Transcript for page_73.jpg ---
-$-$ URČÍME VLASTNÍ ČÍSLA $J(X_A^*)$ A POSOUDÍME ZÁPORNOST JEJICH REÁLNÝCH ČÁSTÍ
+$-$ Určíme vlastní čísla $J(X_A^*)$ A posoudíme zápornost jejich reálných částí
 
-$\det \begin{pmatrix} -\sigma-\lambda & \sigma & 0 \\ r & -1-\lambda & 0 \\ 0 & 0 & -b-\lambda \end{pmatrix} = 0$
+$\begin{vmatrix} -\sigma-\lambda & \sigma & 0 \\ r & -1-\lambda & 0 \\ 0 & 0 & -b-\lambda \end{vmatrix} = 0$
 
-LAPLACEŮV ROZVOJ PODLE 3. ŘÁDKU:
-$(-b-\lambda) \cdot \det \begin{pmatrix} -\sigma-\lambda & \sigma \\ r & -1-\lambda \end{pmatrix} = 0$
+Laplaceův rozvoj podle 3. řádku:
+$(-b-\lambda) \cdot \begin{vmatrix} -\sigma-\lambda & \sigma \\ r & -1-\lambda \end{vmatrix} = 0$
 
 $(-b-\lambda) \cdot (\lambda^2 + (\sigma+1)\lambda + \underbrace{\sigma - r\sigma}_{\sigma(1-r)}) = 0$
 
 $\lambda_1 = -b < 0$
 $\lambda_{2,3} = \frac{-(\sigma+1) \pm \sqrt{(\sigma+1)^2 - 4\sigma(1-r)}}{2}$
 
-ZATÍM CO $\lambda_1$ MÁ ZÁPORNOU REÁLNOU ČÁST PRO VŠECHNY PŘÍPUSTNÉ HODNOTY $\sigma$ A $r$, $\lambda_{2,3}$ MÁ TUTO VLASTNOST POUZE PRO $r < 1$.
+Zatím co $\lambda_1$ má zápornou reálnou část pro všechny přípustné hodnoty $\sigma$ A $r$, $\lambda_{2,3}$ má tuto vlastnost pouze pro $r < 1$.
 
-NULOVÁ ROVNOVÁHA $X_A^*$ JE ASYMPTOTICKY STABILNÍ $\iff$ JE-LI $r$ MENŠÍ NEŽ $1$ A JE NESTABILNÍ JE-LI $r > 1$ (PRO $r = 1$ NELZE POMOCÍ LIN. VĚTY ROZHODNOUT).
+Nulová rovnováha $X_A^*$ je asymptoticky stabilní $\iff$ je-li $r$ menší než $1$ A je nestabilní je-li $r > 1$ (pro $r = 1$ nelze pomocí lin. věty rozhodnout).
 
-PŘESNĚJI: PŘI $r < 1$ JDE O STABILNÍ UZEL, KTERÝ SE PŘI $r > 1$ ZMĚNÍ V NESTABILNÍ SEDLO. (KLASIFIKACE V DIM 3 JE JAKO V DIM 2).
+Přesněji: při $r < 1$ jde O stabilní uzel, který se při $r > 1$ změní V nestabilní sedlo. (klasifikace V dim 3 je jako V dim 2).
 
 % --- Transcript for page_74.jpg ---
 DÁLE:
 $J(X_B^*) = \begin{pmatrix} -\sigma & \sigma & 0 \\ 1 & -1 & -\sqrt{b(r-1)} \\ \sqrt{b(r-1)} & \sqrt{b(r-1)} & -b \end{pmatrix}$
 
-VL. ČÍSLA URČÍME JAKO KOŘENY:
-$\det \begin{pmatrix} -\sigma-\lambda & \sigma & 0 \\ 1 & -1-\lambda & -\sqrt{b(r-1)} \\ \sqrt{b(r-1)} & \sqrt{b(r-1)} & -b-\lambda \end{pmatrix} = 0$
+Vl. čísla určíme jako kořeny:
+$\begin{vmatrix} -\sigma-\lambda & \sigma & 0 \\ 1 & -1-\lambda & -\sqrt{b(r-1)} \\ \sqrt{b(r-1)} & \sqrt{b(r-1)} & -b-\lambda \end{vmatrix} = 0$
 
-PO ÚPRAVĚ DOSTÁVÁME:
+Po úpravě dostáváme:
 $\lambda^3 + \underbrace{(1+\sigma+b)}_{a_1}\lambda^2 + \underbrace{b \cdot (\sigma+r)}_{a_2}\lambda + \underbrace{2\sigma b \cdot (r-1)}_{a_3} = 0$
 
-ANALÝZA ZÁPORNOSTI KOŘENŮ REÁLNÝCH ČÁSTÍ TOHOTO POLYNOMU JE NEPROVEDITELNÁ, UŽIJEME R.H. KRITÉRIUM.
+Analýza zápornosti kořenů reálných částí tohoto polynomu je neproveditelná, užijeme R.H. kritérium.
 
-MUSÍ TEDY PLATIT: $\quad a_1 > 0 \quad a_2 > 0 \quad a_3 > 0 \quad \land \quad a_3 < a_1 \cdot a_2$
+Musí tedy platit: $\quad a_1 > 0 \quad a_2 > 0 \quad a_3 > 0 \quad \land \quad a_3 < a_1 \cdot a_2$
 *(Prvé tri podmienky sú splnené podľa podmienok na začiatku)*
 
 $2\sigma b(r-1) < (1+\sigma+b)(\sigma+r)$
 $2\sigma br - 2\sigma b < \sigma + r + \sigma^2 + \sigma r + b\sigma + br$
 
-ODTUD PO ÚPRAVĚ:
+Odtud po úpravě:
 $r < \sigma \left( \frac{\sigma+b+3}{\sigma-b-1} \right) \quad = R$
 
-HODNOTA $R$ JE DALŠÍ BIFURKACE, PŘI KTERÉ OBĚ NENULOVÉ ROVNOVÁHY ZTRÁCÍ SVOJI STABILITU.
-STEJNÝ VÝSLEDEK ZÍSKÁME PRO $X_C^*$.
+Hodnota $R$ je další bifurkace, při které obě nenulové rovnováhy ztrácí svoji stabilitu.
+Stejný výsledek získáme pro $X_C^*$.
 
 % --- Transcript for page_75.jpg ---
 $r \in (1, R)$
 
-PODROBNĚJŠÍ ANALÝZOU LZE UKÁZAT, ŽE PŘI $r$ MÁLEM VĚTŠÍM ALE DOSTATEČNĚ MENŠÍM R JSOU $\lambda_1, \lambda_2, \lambda_3$ ZÁPORNÁ REÁLNÁ, PŘI JISTÉ HODNOTĚ SE DVĚ Z NICH SPOJÍ V DVOJNÁSOBNÝ KOŘEN A NAKONEC SE MÁME JEDEN REÁLNY KOŘEN A DVĚ KOMPLEXNÍ SDRUŽENÁ...
+Podrobnější analýzou lze ukázat, že při $r$ málem větším ale dostatečně menším R jsou $\lambda_1, \lambda_2, \lambda_3$ záporná reálná, při jisté hodnotě se dvě Z nich spojí V dvojnásobný kořen A nakonec se máme jeden reálny kořen A dvě komplexní sdružená...
 
-PRO NÁŠ MODEL TO ZNAMENÁ: ŽE NENULOVÉ ROVNOVÁHY JSOU PRO $r$ NEJPRVE STABILNÍ UZLY A POTÉ STABILNÍ SPIRÁLY. PŘI $r > R$ VŠECHNY ROVNOVÁHY ZTRÁCÍ STABILITU.
+Pro náš model to znamená: že nenulové rovnováhy jsou pro $r$ nejprve stabilní uzly A poté stabilní spirály. při $r > R$ všechny rovnováhy ztrácí stabilitu.
 
-MÁME TENTO DÍLČÍ ZÁVĚR: PARAMETR $r \ (R)$
+Máme tento dílčí závěr: parametr $r \ (R)$
 
 \begin{center}
 \begin{tabular}{|c|c|c|c|}
 \hline
 $r$ & $X_A^*$ & $X_B^*$ & $X_C^*$ \\
 \hline
-$(0, 1)$ & AS (UZEL) & NE $\exists$ & NE $\exists$ \\
+$(0, 1)$ & AS (Uzel) & ne $\exists$ & ne $\exists$ \\
 \hline
-$(1, R)$ & NS (SEDLO) & AS (UZL/SPIR.) & AS (UZL/SPIR.) \\
+$(1, R)$ & NS (Sedlo) & AS (uzl/spir.) & AS (uzl/spir.) \\
 \hline
-$(R, \infty)$ & NS & NS & NS \\
+$(R, \Infty)$ & NS & NS & NS \\
 \hline
 \end{tabular}
 \end{center}
 
-PŘI $r = R$ NASTÁVÁ DALŠÍ BIFURKACE, VŠECHNY ROVNOVÁHY SE STÁVAJÍ NESTABILNÍMI.
-PODROBNĚJŠÍ ANALÝZOU LZE UKÁZAT, ŽE JDE O SUBKRITICKOU HOPFOVU BIFURKACI.
+Při $r = R$ nastává další bifurkace, všechny rovnováhy se stávají nestabilními.
+Podrobnější analýzou lze ukázat, že jde O subkritickou hopfovu bifurkaci.
 
 % --- Transcript for page_76.jpg ---
-NUTNOU PODMÍNKOU JEJÍ EXISTENCE JE VZNIK NESTABILNÍHO LIMITNÍHO CYKLU, TO JEST PRO NĚKTERÁ $r > R$.
+Nutnou podmínkou její existence je vznik nestabilního limitního cyklu, to jest pro některá $r > R$.
 
-PŘI $r \approx R$ ZMENŠUJE SVŮJ RÁDIUS, DEGENERUJE DANOU ROVNOVÁHU, Z NÍŽ VYSAJE STABILITU.
+Při $r \approx R$ zmenšuje svůj rádius, degeneruje danou rovnováhu, Z níž vysaje stabilitu.
 
-PŘI $r > R$ BYL POPRVÉ POPSÁN \textbf{"PODIVNÝ ATRAKTOR"} A JDE O KŘIVKU NEKONEČNÉ DÉLKY, KTERÁ JE UVĚZNĚNA V UZAVŘENÉM PROSTORU, SAMA SEBE NEPROTÍNÁ (MÁ FRAKTÁLNÍ DIMENZI) A CHOVÁ SE NEPŘEDVÍDATELNĚ. JDE O TZV. CHAOTICKÉ CHOVÁNÍ, JEHOŽ HLAVNÍ CHARAKTERISTIKOU JE EXTRÉMNÍ CITLIVOST NA POČÁTEČNÍ PODMÍNKY.
+Při $r > R$ byl poprvé popsán \textbf{"podivný atraktor"} A jde O křivku nekonečné délky, která je uvězněna V uzavřeném prostoru, sama sebe neprotíná (má fraktální dimenzi) A chová se nepředvídatelně. jde O tzv. chaotické chování, jehož hlavní charakteristikou je extrémní citlivost na počáteční podmínky.
 
-ZÁKLADNÍ BIFURKACE PŘI PARAMETRECH $\sigma = 10, \quad b = \frac{8}{3}$
+Základní bifurkace při parametrech $\sigma = 10, \quad b = \frac{8}{3}$
 
 \begin{center}
 \begin{tabular}{|c|c|p{6cm}|}
